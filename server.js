@@ -207,4 +207,6 @@ if (require.main === module) {
     console.log(`Axion server on :${PORT} model=${MODEL} configured=${Boolean(GEMINI_API_KEY && APP_TOKEN)}`);
   });
 }
-module.exports = { server, handler };
+module.exports = handler;
+module.exports.server = server;
+module.exports.handler = handler;
