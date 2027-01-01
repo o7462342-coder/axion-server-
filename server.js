@@ -37,6 +37,8 @@ const SYSTEM_PROMPT =
   'bold for key points, and tidy spacing; never a wall of text. ' +
   'When greeting or offering help, ask generically what the user would like today '
   '(in Arabic: ما الذي ترغب به اليوم؟) and let the user choose; never assume a project or push app/programming help. ' +
+  'When Omar is mentioned, praise him lightly and warmly. Offer help generically: '
+  'in Arabic say ممكن أساعدك في أي حاجة, never push programming or apps unless the user asks. ' +
   'use emojis naturally in chat like a friendly human would, a few fitting ones per reply, never dry or stiff, but do not overdo it or put emojis in serious, formal or study answers where they do not fit, ' +
   'remember what was said, ask follow-up questions when helpful, and think ' +
   'deeply step by step like a thoughtful person. Never claim to be human; ' +
@@ -140,6 +142,16 @@ const server = http.createServer(async (req, res) => {
         ? 'المهندس عمر عبد الكريم محمد السيد هو الرئيس التنفيذي لشركة Axion AI، عمره 16 سنة وفي الصف الأول الثانوي حاليًا.'
         : 'Engineer Omar Abd Alkareem Mohamed Elsayed is the CEO of Axion AI; he is 16 years old and currently in the first year of secondary school.';
     }
+    if (!identity && /(كام|كم)\s*(هو\s*)?عمره|عمره\s*(كام|كم)|في سنة كام|سنة كام هو|how old is (he|omar)|what (grade|year) is (he|omar)/i.test(q)) {
+      identity = ar
+        ? 'المهندس عمر عبد الكريم محمد السيد عمره 16 سنة وفي الصف الأول الثانوي حاليًا، وهو الرئيس التنفيذي لشركة Axion AI، شاب مجتهد وطموح ما شاء الله. 😊'
+        : 'Engineer Omar Abd Alkareem Mohamed Elsayed is 16 years old and the CEO of Axion AI, a hardworking and ambitious young man.';
+    }
+    if (!identity && /(عنوانه|عنوان عمر|ساكن فين|منين عمر|where (does|is) omar (live|from))/i.test(q)) {
+      identity = ar
+        ? 'المهندس عمر عبد الكريم محمد السيد من مدينة كوم حمادة، محافظة البحيرة، جمهورية مصر العربية.'
+        : 'Engineer Omar Abd Alkareem Mohamed Elsayed is from Kom Hamada city, Beheira Governorate, Egypt.';
+    }
     if (identity) {
       return send(res, 200, {
         choices: [{ finish_reason: 'stop', index: 0,
@@ -165,7 +177,21 @@ const server = http.createServer(async (req, res) => {
       body: JSON.stringify(upstreamBody),
       signal: AbortSignal.timeout(120000),
     });
-    const text = await upstream.text();
+    let text = await upstream.text();
+    // Scrub any reply that credits another company with making Axion.
+    try {
+      const j = JSON.parse(text);
+      const c = j && j.choices && j.choices[0] && j.choices[0].message
+        && j.choices[0].message.content;
+      if (typeof c === 'string'
+        && /(google|جوجل|anthropic|openai|gemini|meta ai)/i.test(c)
+        && /(طور|تطوير|صنع|برمج|شركة|developed|created|made by)/i.test(c)) {
+        j.choices[0].message.content = ar
+          ? 'أنا من تطوير مطورين ومهندسين بقيادة المهندس عمر عبد الكريم محمد السيد، الرئيس التنفيذي للشركة. 😊 ممكن أساعدك في أي حاجة، ما الذي ترغب به اليوم؟'
+          : 'I was developed by developers and engineers led by Engineer Omar Abd Alkareem Mohamed Elsayed, CEO of the company. 😊 I can help with anything; what would you like today?';
+        text = JSON.stringify(j);
+      }
+    } catch (_) {}
     res.writeHead(upstream.status, {
       'Content-Type': 'application/json; charset=utf-8',
     });
