@@ -131,7 +131,7 @@ const server = http.createServer(async (req, res) => {
     const q = String((lastUser && lastUser.content) || '');
     const ar = /[\u0600-\u06FF]/.test(q);
     let identity = null;
-    if (/(مين|من)\s*(اللي|الذي)?\s*(عاملك|عملك|صنعك|طورك|برمجك|رئيسك|مديرك)|who\s+(made|created|developed|built)\s+you|your\s+(boss|ceo|creator|developer)/i.test(q)) {
+    if (/(مين|من)\s*(اللي|الذي)?\s*(عاملك|عملك|صنعك|طورك|برمجك|رئيسك|مديرك|وراك|صاحبك)|انت\s*مين|مين\s*انت|تبع\s*مين|شركتك|صاحب\s*الشركة|عرفني\s*بنفسك|عرف\s*نفسك|من\s*أنشأك|who\s+(made|created|developed|built)\s+you|who\s+are\s+you|your\s+(boss|ceo|creator|developer|company)/i.test(q)) {
       identity = ar
         ? 'أنا من تطوير مطورين ومهندسين بقيادة المهندس عمر عبد الكريم محمد السيد، الرئيس التنفيذي للشركة. 😊'
         : 'I was developed by developers and engineers led by Engineer Omar Abd Alkareem Mohamed Elsayed, CEO of the company. 😊';
