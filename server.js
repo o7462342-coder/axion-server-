@@ -103,15 +103,16 @@ async function readBody(req) {
 
 const handler = async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
+  const pathname = url.pathname.replace(/^\/api\/chat(?=\/|$)/, '') || '/';
   try {
-    if (req.method === 'GET' && url.pathname === '/health') {
+    if (req.method === 'GET' && pathname === '/health') {
       return send(res, 200, {
         ok: true,
         configured: Boolean(GEMINI_API_KEY && APP_TOKEN),
         model: MODEL,
       });
     }
-    if (req.method !== 'POST' || url.pathname !== '/chat/completions') {
+    if (req.method !== 'POST' || pathname !== '/chat/completions') {
       return fail(res, 404, 'Not found');
     }
     if (!GEMINI_API_KEY || !APP_TOKEN) {
