@@ -1,0 +1,1 @@
+{"description":"Axion AI proxy: provider key stays on the server, app uses an access token","engines":{"node":">=18"},"main":"server.js","name":"axion-server","private":true,"scripts":{"start":"node server.js","test":"node test/server.test.js"},"version":"1.0.0"}
