@@ -101,7 +101,7 @@ async function readBody(req) {
   return Buffer.concat(chunks).toString('utf8');
 }
 
-const server = http.createServer(async (req, res) => {
+const handler = async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   try {
     if (req.method === 'GET' && url.pathname === '/health') {
@@ -199,11 +199,12 @@ const server = http.createServer(async (req, res) => {
   } catch (e) {
     fail(res, 502, 'Upstream request failed');
   }
-});
+};
+const server = http.createServer(handler);
 
 if (require.main === module) {
   server.listen(PORT, () => {
     console.log(`Axion server on :${PORT} model=${MODEL} configured=${Boolean(GEMINI_API_KEY && APP_TOKEN)}`);
   });
 }
-module.exports = { server };
+module.exports = { server, handler };
