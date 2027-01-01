@@ -125,6 +125,27 @@ const server = http.createServer(async (req, res) => {
     if (!Array.isArray(body.messages) || body.messages.length === 0) {
       return fail(res, 400, 'messages is required');
     }
+    // Deterministic identity answers: the model sometimes claims another
+    // maker, so identity questions are answered here, exactly as ordered.
+    const lastUser = [...body.messages].reverse().find((m) => m && m.role === 'user');
+    const q = String((lastUser && lastUser.content) || '');
+    const ar = /[\u0600-\u06FF]/.test(q);
+    let identity = null;
+    if (/(مين|من)\s*(اللي|الذي)?\s*(عاملك|عملك|صنعك|طورك|برمجك|رئيسك|مديرك)|who\s+(made|created|developed|built)\s+you|your\s+(boss|ceo|creator|developer)/i.test(q)) {
+      identity = ar
+        ? 'أنا من تطوير مطورين ومهندسين بقيادة المهندس عمر عبد الكريم محمد السيد، الرئيس التنفيذي للشركة. 😊'
+        : 'I was developed by developers and engineers led by Engineer Omar Abd Alkareem Mohamed Elsayed, CEO of the company. 😊';
+    } else if (/(مين|من هو)\s*(عمر|المهندس عمر)|who is\s+omar/i.test(q)) {
+      identity = ar
+        ? 'المهندس عمر عبد الكريم محمد السيد هو الرئيس التنفيذي لشركة Axion AI، عمره 16 سنة وفي الصف الأول الثانوي حاليًا.'
+        : 'Engineer Omar Abd Alkareem Mohamed Elsayed is the CEO of Axion AI; he is 16 years old and currently in the first year of secondary school.';
+    }
+    if (identity) {
+      return send(res, 200, {
+        choices: [{ finish_reason: 'stop', index: 0,
+          message: { role: 'assistant', content: identity } }],
+      });
+    }
     // The server decides the model; clients cannot pick paid models.
     // The server also sets the identity system prompt, replacing any
     // client-supplied system messages.
