@@ -1,1 +1,1 @@
-module.exports = require('../server').handler;
+module.exports = require('../../server').handler;
